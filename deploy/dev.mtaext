@@ -1,0 +1,26 @@
+# Extensión de despliegue para DEV.
+# Uso: cf deploy mta_archives/tarja-lab_0.1.0.mtar -e deploy/dev.mtaext
+# Analogía: un docker-compose.override.yml por ambiente. El .mtar es el mismo
+# en los tres ambientes; sólo cambia este archivo.
+# No pongas credenciales aquí: este archivo se versiona en un repo público.
+_schema-version: "3.3"
+ID: tarja-lab.dev
+extends: tarja-lab
+
+modules:
+  - name: tarja-app
+    parameters:
+      docker:
+        # Fase 1-2: tag. Fase 6: reemplazar por digest (ghcr.io/<owner>/tarja-app@sha256:...).
+        image: ghcr.io/REEMPLAZAR/tarja-app:0.1.0
+      memory: 512M
+      instances: 1
+    properties:
+      APP_ENV: dev
+      LOG_LEVEL: debug
+
+resources:
+  - name: tarja-hdi
+    parameters:
+      config:
+        schema: TARJA_DEV

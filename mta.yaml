@@ -1,0 +1,79 @@
+# Descriptor de desarrollo del MTA (lo lee `mbt build`, que genera el mtad.yaml dentro del .mtar).
+# Analogía: es un docker-compose para Cloud Foundry. "modules" son las apps que se despliegan
+# y "resources" son los servicios administrados que esas apps necesitan (como los add-ons de Heroku).
+# Los valores que cambian por ambiente NO van aquí: van en deploy/<ambiente>.mtaext.
+_schema-version: "3.3"
+ID: tarja-lab
+version: 0.1.0
+description: Laboratorio de despliegue en SAP BTP (Cloud Foundry + HANA Cloud/HDI). Sólo datos ficticios.
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ---------------------------------------------------------------------------
+  # Despliegue del esquema HDI. Es una app "de un solo uso": arranca, ejecuta
+  # @sap/hdi-deploy contra el contenedor HDI y el deployer la deja detenida.
+  # Analogía: un job de Flyway/Liquibase que corre antes de la app.
+  # Nota: el tipo `hdb` usa el buildpack de Node.js aunque las apps vayan en
+  # imagen Docker (ver docs/hallazgos.md, H-05).
+  # ---------------------------------------------------------------------------
+  - name: tarja-db-deployer
+    type: hdb
+    path: db
+    parameters:
+      memory: 256M
+      disk-quota: 1024M
+    requires:
+      - name: tarja-hdi
+
+  # ---------------------------------------------------------------------------
+  # Núcleo (NestJS) empaquetado como imagen Docker, como define la arquitectura.
+  # `no-source: true` le dice a mbt que no hay código que empaquetar: la imagen
+  # se construye y publica aparte (docker build/push) y aquí sólo se referencia.
+  # La imagen concreta (tag o digest) se fija en deploy/<ambiente>.mtaext.
+  # ---------------------------------------------------------------------------
+  - name: tarja-app
+    type: application
+    build-parameters:
+      no-source: true
+    parameters:
+      docker:
+        image: ghcr.io/REEMPLAZAR/tarja-app:0.1.0
+      memory: 512M
+      disk-quota: 1024M
+      instances: 1
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      NODE_ENV: production
+      TZ: UTC
+    requires:
+      - name: tarja-hdi
+
+  # El Conector (sin ruta, salud por proceso) se agrega en la fase 3:
+  # - name: tarja-conector
+  #   type: application
+  #   build-parameters: { no-source: true }
+  #   parameters:
+  #     docker: { image: ghcr.io/REEMPLAZAR/tarja-conector:0.1.0 }
+  #     no-route: true
+  #     health-check-type: process
+  #     memory: 256M
+  #   requires:
+  #     - name: tarja-hdi
+
+resources:
+  # ---------------------------------------------------------------------------
+  # Contenedor HDI sobre la instancia HANA Cloud mapeada al org/space.
+  # Analogía: un esquema de Postgres con dos usuarios generados (uno para
+  # desplegar objetos y otro para la app), cuyas credenciales llegan a la app
+  # por VCAP_SERVICES (como DATABASE_URL en Heroku).
+  # El nombre del esquema se fija por ambiente en el .mtaext: si DEV, QAS y PRD
+  # comparten la misma instancia HANA, los esquemas no pueden repetirse.
+  # ---------------------------------------------------------------------------
+  - name: tarja-hdi
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared

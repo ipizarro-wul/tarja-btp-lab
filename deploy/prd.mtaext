@@ -1,0 +1,22 @@
+# Extensión de despliegue para PRD (se usa desde la fase 6, con aprobación en GitHub).
+# Uso: cf deploy mta_archives/tarja-lab_<version>.mtar -e deploy/prd.mtaext
+_schema-version: "3.3"
+ID: tarja-lab.prd
+extends: tarja-lab
+
+modules:
+  - name: tarja-app
+    parameters:
+      docker:
+        image: ghcr.io/REEMPLAZAR/tarja-app:0.1.0
+      memory: 512M
+      instances: 1
+    properties:
+      APP_ENV: prd
+      LOG_LEVEL: warn
+
+resources:
+  - name: tarja-hdi
+    parameters:
+      config:
+        schema: TARJA_PRD
