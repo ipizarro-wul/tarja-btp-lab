@@ -6,9 +6,15 @@
       "Read(./.env.*)",
       "Read(./**/default-env.json)",
       "Read(./**/default-services.json)",
+      "Read(~/.cf/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.docker/config.json)",
       "Bash(cf env *)",
       "Bash(cf service-key *)",
-      "Bash(cf curl *)"
+      "Bash(cf curl *)",
+      "Bash(cf oauth-token)",
+      "Bash(cf oauth-token *)",
+      "Bash(gh auth *)"
     ]
   }
 }
