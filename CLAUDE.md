@@ -5,7 +5,8 @@ Laboratorio de aprendizaje para practicar una arquitectura NestJS sobre SAP BTP,
 runtime, con SAP HANA Cloud mediante HDI y despliegue por MTA. No es un producto.
 El usuario es arquitecto de software (NestJS, React, Android) y está aprendiendo SAP: cuando
 introduzcas algo propio de SAP, explícalo en una o dos frases con un equivalente conocido
-(Heroku, RDS, Flyway, docker-compose, Auth0).
+(de preferencia AWS o GCP; cuando calce mejor, GeneXus: KB, reorganización, Data Store,
+Deployment Unit, GAM, DSO).
 
 ## Reglas de oro (no negociables)
 1. **Sólo datos ficticios.** El repositorio es público. Nada de nombres de clientes, empresas,
